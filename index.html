@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b211e">
+<title>PlotMap 360 · Interactive plot viewer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<link rel="stylesheet" href="css/app.css?v=2.2.0">
+</head>
+<body>
+<div id="app" class="app">
+  <div id="map" class="map" role="application" aria-label="Interactive plot map"></div>
+  <div id="boot" class="boot"><div class="spin" aria-hidden="true"></div><div id="bootMsg">Loading map…</div></div>
+
+  <header class="brand" aria-label="Project">
+    <div class="brand-mark" id="brandMark" aria-hidden="true"></div>
+    <div><div class="brand-name" id="brandName"></div><div class="brand-sub" id="brandSub"></div></div>
+  </header>
+  <button type="button" id="compass" class="compass" aria-label="Compass. Press to face north"><span class="dial"></span><span class="n">N</span></button>
+  <div class="ver-switch" role="group" aria-label="Layout version">
+    <button type="button" id="btnVer1" aria-pressed="true">V1 · 92 plots</button>
+    <button type="button" id="btnVer2" aria-pressed="false">V2 · 107 plots</button>
+  </div>
+  <div class="rot-ctrl" role="group" aria-label="Rotate map">
+    <button type="button" id="btnRotL" title="Rotate left 45°" aria-label="Rotate left 45 degrees">↺</button>
+    <button type="button" id="btnSpin" aria-pressed="false" title="360° auto-rotate" aria-label="Toggle 360 degree auto-rotate">360°</button>
+    <button type="button" id="btnRotR" title="Rotate right 45°" aria-label="Rotate right 45 degrees">↻</button>
+  </div>
+
+  <nav class="rail" aria-label="Map tools">
+    <button type="button" id="btn3d" class="round" aria-pressed="false" aria-label="Toggle 3D view">3D</button>
+    <button type="button" id="btnHome" class="round" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+    <button type="button" id="btnLayers" class="round" aria-label="Layers and settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    <button type="button" id="btnShare" class="round" aria-label="Share link"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M8 7l4-4 4 4"/></svg></button>
+  </nav>
+
+  <div class="left-stack">
+    <aside id="legend" class="card legend" aria-label="Legend"></aside>
+    <section id="detail" class="card detail" hidden aria-live="polite"></section>
+  </div>
+
+  <div class="dock" role="group" aria-label="Project actions">
+    <button type="button" class="pill toggle" id="tgZones" role="switch" aria-checked="false"><span>Zones</span><i class="sw"></i></button>
+    <button type="button" class="pill toggle" id="tgStatus" role="switch" aria-checked="true"><span>Status</span><i class="sw"></i></button>
+    <button type="button" class="pill wa" id="btnWa"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.5c-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.5z"/></svg><span><b>WhatsApp</b><small id="waSub">Inquire project</small></span></button>
+    <button type="button" class="pill" id="btnGallery"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Gallery</button>
+    <button type="button" class="pill" id="btnSearch" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Search</button>
+    <button type="button" class="pill" id="btnGps"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>GPS</button>
+    <button type="button" class="pill" id="btnBrochure"><svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>Brochure</button>
+    <button type="button" class="pill" id="btnInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+    <button type="button" class="pill" id="btnLocate"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/></svg>Locate</button>
+  </div>
+
+  <section id="searchPanel" class="panel search-panel" hidden aria-label="Find a plot">
+    <div class="panel-head"><h2>Find a plot</h2><button type="button" class="x" data-close="searchPanel" aria-label="Close">×</button></div>
+    <input id="q" type="search" placeholder="Search plot, e.g. 1 or 45" aria-label="Search plots" autocomplete="off">
+    <div class="chips" id="statusChips" aria-label="Filter by status"></div>
+    <div class="grid3">
+      <label>Min price ₹<input id="minPrice" type="number" min="0" step="10000" inputmode="numeric"></label>
+      <label>Max price ₹<input id="maxPrice" type="number" min="0" step="10000" inputmode="numeric"></label>
+      <label>Facing<select id="facingSel"><option value="">Any</option></select></label>
+    </div>
+    <div class="meta" id="resultMeta"></div>
+    <ul id="results" class="results"></ul>
+  </section>
+
+  <section id="layersPanel" class="panel side-panel right" hidden aria-label="Layers and settings">
+    <div class="panel-head"><h2>Layers</h2><button type="button" class="x" data-close="layersPanel" aria-label="Close">×</button></div>
+    <label>Basemap<select id="basemapSel"><option value="imagery">Satellite</option><option value="streets">Streets</option></select></label>
+    <label class="check"><input type="checkbox" id="chkLabels"> Plot numbers</label>
+    <label class="check"><input type="checkbox" id="chkRoads"> Roads</label>
+    <label>Area units<select id="unitsSel"><option value="sqft">Square feet</option><option value="sqm">Square metres</option><option value="sqyd">Square yards</option></select></label>
+    <hr>
+    <button type="button" class="btn" id="btnManage">Open manage tools</button>
+    <hr>
+    <h3>Google Maps (optional)</h3>
+    <p class="note" style="margin-top:0">The viewer works without any key. To use Google imagery, enter your own Maps JavaScript API key (restricted to this site). It is stored only in this browser.</p>
+    <input id="gKey" type="text" placeholder="Google Maps API key" autocomplete="off" spellcheck="false" aria-label="Google Maps API key">
+    <div class="actions"><button type="button" class="btn small" id="btnGoogle">Use Google Maps</button><button type="button" class="btn small" id="btnKeyless" hidden>Back to free satellite</button></div>
+  </section>
+
+  <section id="managePanel" class="panel side-panel left" hidden aria-label="Manage layout and data">
+    <div class="panel-head"><h2>Manage</h2><button type="button" class="x" data-close="managePanel" aria-label="Close">×</button></div>
+    <p class="note" style="margin-top:0">Changes are saved in this browser only. Export CSV or GeoJSON to keep or share them.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabLayout" aria-selected="true">Layout</button>
+      <button type="button" role="tab" id="tabCorners" aria-selected="false">Corners</button>
+      <button type="button" role="tab" id="tabData" aria-selected="false">Data</button>
+    </div>
+
+    <div id="paneLayout">
+      <div class="seg" role="radiogroup" aria-label="Layout mode">
+        <button type="button" id="modeConcept" aria-pressed="true">Township V1 (92)</button>
+        <button type="button" id="modeMaster" aria-pressed="false">Master V2 (107)</button>
+        <button type="button" id="modeGrid" aria-pressed="false">Original grid</button>
+        <button type="button" id="modeFit" aria-pressed="false">True plot size</button>
+      </div>
+      <div id="conceptFields" style="margin-top:10px">
+        <p class="note" style="margin-top:0">92-plot residential township concept (Small 25×36 ft, Medium 25×40 ft, Premium 25×50 ft) with 12 m roads, Central Garden, Playground, Temple, Clubhouse, Shops, Visitor Parking and Utilities.</p>
+      </div>
+      <div id="masterFields" hidden style="margin-top:10px">
+        <p class="note" style="margin-top:0">107-plot UDCPR Master Layout Plan (28 Small, 27 Medium, 52 Premium incl. Park-Facing) with 12 m Boulevard, 9 m streets, Central Park/RG, Community Hall, Temple, Commercial Plaza, Visitor Parking, Utilities &amp; RWH Greenways.</p>
+      </div>
+      <div id="gridFields" hidden class="grid2" style="margin-top:10px">
+        <label>Columns<input id="lCols" type="number" min="1" max="60"></label>
+        <label>Rows<input id="lRows" type="number" min="1" max="26"></label>
+      </div>
+      <div id="fitFields" hidden style="margin-top:10px">
+        <div class="grid2">
+          <label>Plot width (ft)<input id="lW" type="number" min="10" max="200" step="1"></label>
+          <label>Plot depth (ft)<input id="lD" type="number" min="10" max="300" step="1"></label>
+          <label>Road width (ft)<input id="lRoad" type="number" min="10" max="100" step="1"></label>
+          <label>Edge margin (ft)<input id="lMargin" type="number" min="0" max="100" step="1"></label>
+        </div>
+        <label style="margin-top:8px">Cross road every N plots (0 = none)<input id="lCross" type="number" min="0" max="60"></label>
+      </div>
+      <label style="margin-top:10px">Default price per sq ft (₹)<input id="lRate" type="number" min="0" step="10"></label>
+      <div class="stat-box" id="layoutStats" aria-live="polite"></div>
+      <div class="msg" id="layoutMsg" hidden></div>
+      <div class="actions"><button type="button" class="btn primary" id="btnApplyLayout">Apply layout</button></div>
+    </div>
+
+    <div id="paneCorners" hidden>
+      <p class="note" style="margin-top:0">A top-left, B top-right, C bottom-right, D bottom-left. Drag the handles on the map or type coordinates.</p>
+      <div class="grid2" id="cornerFields"></div>
+      <label class="check"><input type="checkbox" id="chkHandles"> Show draggable corner handles</label>
+      <div class="msg" id="cornerMsg" hidden></div>
+      <div class="actions"><button type="button" class="btn primary" id="btnApplyCorners">Apply corners</button><button type="button" class="btn" id="btnResetCorners">Reset to config</button></div>
+    </div>
+
+    <div id="paneData" hidden>
+      <h3 style="margin-top:0">Export</h3>
+      <div class="actions" style="margin-top:0"><button type="button" class="btn" id="btnCsv">Plots (CSV)</button><button type="button" class="btn" id="btnGeo">Layout (GeoJSON)</button></div>
+      <h3>Import status and prices</h3>
+      <input id="csvFile" type="file" accept=".csv,text/csv" aria-label="Import CSV">
+      <div class="msg" id="importMsg" hidden></div>
+      <h3>Bulk status</h3>
+      <p class="note" style="margin-top:0">Applies to the plots that match the current search and filters.</p>
+      <div class="grid2"><select id="bulkStatus" aria-label="Status"></select><button type="button" class="btn" id="btnBulk">Apply to filtered</button></div>
+      <hr>
+      <button type="button" class="btn danger" id="btnReset">Reset all local changes</button>
+    </div>
+  </section>
+
+  <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" id="modalCard"></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<noscript><p style="padding:24px">PlotMap 360 needs JavaScript.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js" integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp" crossorigin="anonymous"></script>
+<script src="config.js?v=2.2.0"></script>
+<script src="js/geo.js?v=2.2.0"></script>
+<script src="js/township-data.js?v=2.2.0"></script>
+<script src="js/township-v2-data.js?v=2.2.0"></script>
+<script src="js/layout.js?v=2.2.0"></script>
+<script src="js/core.js?v=2.2.0"></script>
+<script src="js/map-maplibre.js?v=2.2.0"></script>
+<script src="js/map-google.js?v=2.2.0"></script>
+<script src="js/app.js?v=2.2.0"></script>
+</body>
+</html>

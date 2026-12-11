@@ -1,0 +1,11 @@
+{
+  "name": "plotmap-360",
+  "version": "2.0.4",
+  "private": true,
+  "description": "Interactive plot viewer: dark satellite map, plot details, status and zone colouring, 3D, search, manage tools",
+  "scripts": {
+    "start": "npx --prefer-offline http-server . -p 8000 -c-1",
+    "test": "node --test tests/geo.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
